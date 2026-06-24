@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Калькулятор инсулина</title>
+    <meta name="theme-color" content="#1e88e5">
+    <!-- Для iOS (полноэкранный режим) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- Подключение манифеста (для иконки и standalone) -->
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .container {
+            background: white;
+            max-width: 400px;
+            width: 100%;
+            padding: 24px 20px 30px;
+            border-radius: 28px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        h1 {
+            font-size: 24px;
+            color: #1e3a5f;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .sub {
+            color: #6b7a8f;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 15px;
+            color: #1e3a5f;
+            margin-bottom: 4px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 18px;
+            border: 2px solid #dce3eb;
+            border-radius: 14px;
+            background: #fafcff;
+            transition: 0.2s;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: #1e88e5;
+            background: white;
+        }
+        .input-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .input-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+        .result {
+            background: #e8f0fe;
+            padding: 18px 16px;
+            border-radius: 18px;
+            margin-top: 24px;
+            display: block; /* всегда виден */
+        }
+        .result .line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            padding: 6px 0;
+            border-bottom: 1px solid #d0ddea;
+        }
+        .result .line:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 20px;
+            padding-top: 10px;
+            color: #0d47a1;
+        }
+        .result .line span:last-child {
+            font-weight: 600;
+        }
+        .footer {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #888;
+        }
+        input {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💉 Инсулин</h1>
+        <div class="sub">Коррекция + еда</div>
+
+        <div class="input-group">
+            <label>📊 Текущий сахар (ммоль/л)</label>
+            <input type="number" id="sugar" step="0.1" placeholder="Например, 10">
+        </div>
+        <div class="input-group">
+            <label>🍞 Хлебные единицы (ХЕ)</label>
+            <input type="number" id="he" step="0.1" value="0" placeholder="0, если не едите">
+        </div>
+
+        <!-- Кнопка удалена! -->
+
+        <div class="result" id="result">
+            <div class="line"><span>Коррекция</span><span id="corr">0.00</span></div>
+            <div class="line"><span>На еду</span><span id="food">0.00</span></div>
+            <div class="line"><span>💊 Итого</span><span id="total">0.00</span></div>
+        </div>
+
+        <div class="footer">Коэффициенты: цель 5.5, чувств. 3.0, на ХЕ 1.5</div>
+    </div>
+
+    <script>
+        const TARGET = 5.5;
+        const SENS = 3.0;
+        const K_FOOD = 1.5;
+
+        function calc() {
+            const sugarInput = document.getElementById('sugar');
+            const heInput = document.getElementById('he');
+
+            let sugar = parseFloat(sugarInput.value);
+            if (isNaN(sugar) || sugarInput.value.trim() === '') {
+                sugar = undefined;
+            }
+
+            let he = parseFloat(heInput.value);
+            if (isNaN(he) || heInput.value.trim() === '') {
+                he = 0;
+            }
+
+            let correction = 0;
+            if (sugar !== undefined) {
+                correction = (sugar - TARGET) / SENS;
+                if (correction < 0) correction = 0;
+            }
+
+            const foodDose = he * K_FOOD;
+            const total = correction + foodDose;
+
+            document.getElementById('corr').textContent = correction.toFixed(2);
+            document.getElementById('food').textContent = foodDose.toFixed(2);
+            document.getElementById('total').textContent = total.toFixed(2);
+        }
+
+        // Автоматический пересчёт при вводе
+        document.getElementById('sugar').addEventListener('input', calc);
+        document.getElementById('he').addEventListener('input', calc);
+
+        // Первоначальный расчёт при загрузке
+        window.addEventListener('load', calc);
+    </script>
+</body>
+</html>
